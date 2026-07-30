@@ -78,6 +78,12 @@ export default function EvidencePanel({ model, selected, onClose }: Props) {
       {selected.type === "element" ? (
         <>
           {row("Kind", selected.data.kind)}
+          {row("Role", selected.data.role)}
+          {row("Layer", selected.data.layer)}
+          {row("Flow order", selected.data.flowOrder != null ? `step ${selected.data.flowOrder}` : undefined)}
+          {row("Critical path", selected.data.criticalPath ? "yes" : undefined)}
+          {row("Design rationale", selected.data.designRationale)}
+          {row("HLD group", selected.data.hldGroup)}
           {row("Technology", selected.data.technology)}
           {row("Description", selected.data.description)}
           {row("Owner / context", selected.data.owner)}
