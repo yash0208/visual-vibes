@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { palette } from "../lib/theme";
+import { palette, layerBand } from "../lib/theme";
 
 // A small shape swatch used in the legend rows. Mirrors the semantic shapes
 // drawn by ArchNode, at miniature scale.
@@ -252,6 +252,36 @@ export default function Legend() {
               <Swatch bg={palette.canvas} border={palette.warning} dashed />
               <span style={labelStyle}>trust zone</span>
             </Row>
+          </Section>
+
+          <Section title="Critical path">
+            <Row>
+              <span style={{
+                display: "inline-block", width: 3, height: 15, flex: "0 0 auto",
+                borderRadius: 2, background: palette.accent,
+              }} />
+              <span style={labelStyle}>accent bar = on critical path</span>
+            </Row>
+            <Row>
+              <span style={{
+                display: "inline-block", width: 22, height: 0, flex: "0 0 auto",
+                borderTop: `2.5px solid ${palette.accent}`, position: "relative", top: -4,
+              }} />
+              <span style={labelStyle}>critical-path edge</span>
+            </Row>
+          </Section>
+
+          <Section title="Layers">
+            {(["presentation","logic","data","infra","external"] as const).map((l) => (
+              <Row key={l}>
+                <span style={{
+                  display: "inline-block", width: 22, height: 10, flex: "0 0 auto",
+                  borderRadius: 3, background: layerBand[l].bg,
+                  border: `1px solid ${palette.swimLaneBorder}`,
+                }} />
+                <span style={labelStyle}>{layerBand[l].label}</span>
+              </Row>
+            ))}
           </Section>
         </div>
       )}
