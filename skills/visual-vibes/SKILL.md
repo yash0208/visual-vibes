@@ -50,51 +50,102 @@ Create a TodoWrite item per phase, then work through them.
 
 1. **Discover.** Follow `references/codebase-discovery.md`. Establish repo identity (root, branch, `git rev-parse HEAD`, dirty?). Prefer `git ls-files`. Use `scripts/repo_inventory.py <root>` for a fast bounded inventory. Skip generated/vendored/binary paths.
 2. **Read intent.** READMEs, existing `docs/`, ADRs, API specs, IaC. Treat as evidence but verify against code.
-3. **Build the canonical model.** Before writing any element, complete the mandatory
-   **5-step mental model framework**:
+3. **Environment Scan → Component Registry.** Before any thinking about the system,
+   read the actual environment files and record every finding in a **Component Registry**
+   block. This step is **mandatory** — do not proceed to step 4 without completing it.
+   Do not rely on training-data memory about what stack "usually" looks like.
+
+   Read whichever of these exist:
+
+   | Category | Files to read |
+   |----------|--------------|
+   | Dependency manifests | `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `pyproject.toml`, `pom.xml`, `build.gradle` |
+   | Infrastructure | `docker-compose*.yml`, `Dockerfile*`, `*.tf`, `k8s/`, `helm/`, `infra/` |
+   | Config / env | `.env.example`, `.env.sample`, `.env.test`, `config/`, `src/config.*` |
+   | Entry points | `main.*`, `index.*`, `app.*`, `server.*`, `cmd/` |
+   | Service dirs | `services/`, `packages/`, `apps/`, `modules/` |
+   | API contracts | `openapi.yaml`, `schema.graphql`, `*.proto` |
+
+   After reading each file, append a `[source: <file>]` block to the registry:
+
+   ```
+   COMPONENT REGISTRY
+   ==================
+   [source: package.json]
+     framework: Next.js 14 (app router)
+     runtime: Node.js
+     key deps: Prisma (ORM), Redis (cache), BullMQ (queue), Stripe (payments)
+
+   [source: docker-compose.yml]
+     services: postgres:15, redis:7, app (port 3000), worker (no port)
+     volumes: postgres_data, redis_data
+
+   [source: .env.example]
+     external: STRIPE_SECRET_KEY, SENDGRID_API_KEY, CLERK_SECRET_KEY
+     infra: DATABASE_URL, REDIS_URL
+
+   [source: src/app/api/]
+     routes: /api/orders, /api/products, /api/webhooks/stripe
+
+   [source: src/workers/]
+     workers: email-worker.ts, fulfillment-worker.ts
+
+   COMPONENT REGISTRY COMPLETE — N components found, M invented (target: 0 invented)
+   ```
+
+   The final line is a grounding assertion you **must** write before proceeding.
+   **Hard rule:** No `ModelElement` may be added whose source cannot be traced to a
+   registry entry. Elements not found in any file must be `confidence: "inferred"`
+   with the assumption stated in `designRationale`.
+
+4. **Build the canonical model.** With the Component Registry complete, run the mandatory
+   **5-step mental model framework** — every step operates on the registry, not on memory:
 
    **Step 1 — System story (one paragraph)**
-   Write the primary user journey in plain English. Name the actor, the trigger,
-   the critical path (the ordered sequence of operations that must succeed for
-   the system to deliver its core value), and the terminal state. This paragraph
-   is the contract — every element you draw must play a role in this story.
+   Write the primary user journey in plain English. Name only actors and flows found
+   in the registry. Name the trigger, the critical path, and the terminal state.
+   This paragraph is the contract — every element you draw must play a role in it.
 
    **Step 2 — HLD decomposition (5–8 capabilities)**
    Name 5–8 high-level capabilities by *what they do*, not *what they are*
-   (e.g. "Order Capture" not "API Gateway"). For each, assign:
+   (e.g. "Order Capture" not "API Gateway"). Each capability must map to ≥1 registry
+   entry. For each, assign:
    - `role`: `entry | gateway | processor | datastore | notifier | scheduler | external`
    - `layer`: `presentation | logic | data | infra | external`
    - `flowOrder`: integer (1 = first in the primary journey)
    - `criticalPath: true/false`
-   - `designRationale`: one sentence — *why does this capability exist as a separate unit?*
+   - `designRationale`: one sentence — *why does this capability exist as a separate unit,
+     based on what was read* (not inferred from patterns)?
 
    **Step 3 — Critical path annotation**
    Mark which capabilities are on the critical path (`criticalPath: true`).
+   Trace the path through registry-verified components only.
    These become the primary left→right spine of the diagram. Supporting capabilities
    hang off the spine. Aim for 3–6 critical-path nodes maximum — if more, the
    "critical path" isn't really critical.
 
    **Step 4 — LLD explosion (only when mode is `full` or `lld`)**
    Explode each HLD capability into its implementation elements. Every LLD element
-   carries `hldGroup: <parent-capability-id>` so it maps back to its HLD parent.
-   The LLD must tell the same story as the HLD at finer resolution. If an LLD
-   element can't be explained by the system story from Step 1, it shouldn't exist
-   in the model.
+   carries `hldGroup: <parent-capability-id>` and cites its registry source file as
+   `evidenceIds`. The LLD must tell the same story as the HLD at finer resolution.
+   If an LLD element can't be explained by the Step 1 system story, it shouldn't exist.
 
    **Step 5 — Scale coherence check**
    Ask: does the HLD read as a 5-sentence story? Does the LLD tell the same story
-   with more detail? If yes, emit the model. If no, revise Step 2 until it does.
+   with more detail? Also verify every HLD capability has a registry source — if not,
+   downgrade that capability's confidence to `inferred`. If coherent, emit the model.
+   If not, revise Step 2 until it does.
 
    Then fill in the schema at `assets/architecture-model.schema.json`. Every element/
    relationship gets stable IDs, evidence IDs, and a confidence value (`verified` /
    `corroborated` / `inferred` / `proposed` / `unknown`). Validate:
    `python3 scripts/validate_model.py <model.json>`.
-4. **Select diagrams.** Pick views by the *question they answer* (see `references/diagram-catalog.md`). Prefer several focused diagrams over one giant one. Each diagram needs: ID, title, purpose, audience, scope, state, legend, commit stamp, source file, rendered output.
-5. **Choose renderer.** `references/renderer-selection.md`. Mermaid = default, diffable, GitHub-native. draw.io = polished/editable/official icons/precise layout (capability-detect the MCP or plugin; do **not** invent tool names). One authoritative source per diagram.
-6. **Render + validate.** `node scripts/validate_mermaid.mjs <file.mmd>` then `bash scripts/render_mermaid.sh <src-dir> <out-dir>`. For draw.io XML, `python3 scripts/validate_drawio.py <file>`. Never claim visual inspection you didn't do — if you can't view the render, say "render passed, visual inspection not available."
-7. **Write docs.** HLD (`assets/hld-template.md`), LLD (`assets/lld-template.md`), ADRs (`assets/adr-template.md`), following `references/documentation-standard.md` (arc42-inspired, trimmed to system size).
-8. **Cross-check.** `python3 scripts/check_consistency.py <docs-dir>` (every diagram node maps to a model element; names/tech agree across artifacts; as-is and to-be never mixed unlabeled). `python3 scripts/check_links.py <docs-dir>`.
-9. **Report grounding.** State % of elements/relationships with evidence, and list unknowns/assumptions. Don't bury low coverage under a success message.
+5. **Select diagrams.** Pick views by the *question they answer* (see `references/diagram-catalog.md`). Prefer several focused diagrams over one giant one. Each diagram needs: ID, title, purpose, audience, scope, state, legend, commit stamp, source file, rendered output.
+6. **Choose renderer.** `references/renderer-selection.md`. Mermaid = default, diffable, GitHub-native. draw.io = polished/editable/official icons/precise layout (capability-detect the MCP or plugin; do **not** invent tool names). One authoritative source per diagram.
+7. **Render + validate.** `node scripts/validate_mermaid.mjs <file.mmd>` then `bash scripts/render_mermaid.sh <src-dir> <out-dir>`. For draw.io XML, `python3 scripts/validate_drawio.py <file>`. Never claim visual inspection you didn't do — if you can't view the render, say "render passed, visual inspection not available."
+8. **Write docs.** HLD (`assets/hld-template.md`), LLD (`assets/lld-template.md`), ADRs (`assets/adr-template.md`), following `references/documentation-standard.md` (arc42-inspired, trimmed to system size).
+9. **Cross-check.** `python3 scripts/check_consistency.py <docs-dir>` (every diagram node maps to a model element; names/tech agree across artifacts; as-is and to-be never mixed unlabeled). `python3 scripts/check_links.py <docs-dir>`.
+10. **Report grounding.** State % of elements/relationships with evidence, and list unknowns/assumptions. Don't bury low coverage under a success message.
 
 For `explain` mode: skip the full package. Do steps 1–3 lightly (only the slice needed to answer), give a grounded answer with `file:line` citations, and include one inline Mermaid diagram if it clarifies.
 
