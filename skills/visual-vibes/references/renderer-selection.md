@@ -32,6 +32,19 @@ Optional fallback for detailed UML only when Mermaid/draw.io are inadequate.
    draw.io integration is detected*, else Mermaid with generic semantic shapes
    and a note that icons were unavailable.
 4. Multiple consistent C4 views + Structurizr available → Structurizr.
+5. Interactive/explorable/website diagram requested → the React canvas
+   (`--renderer react`). This is additive, not part of `auto` — emit it only on
+   explicit request. See [react-canvas.md](react-canvas.md).
+
+## React canvas (`--renderer react`)
+A standalone Vite + React + React Flow app that renders the canonical model as
+an interactive canvas (typed nodes, animated edges, dagre layout, filters,
+flow highlighting, click-for-evidence). It is a *view* of the model — never a
+substitute for the diffable Mermaid source. Scaffold with
+`scripts/scaffold_react_canvas.py`; full contract in
+[react-canvas.md](react-canvas.md). Privacy note: the model ships to the browser
+verbatim, so scan for secrets before emitting and keep it local for confidential
+repos.
 
 ## draw.io integration
 Capability-detect. Different integrations (App MCP server, local stdio MCP tool

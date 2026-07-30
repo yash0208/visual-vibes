@@ -1,0 +1,66 @@
+# Deploy the Visual Vibes React canvas to GitHub Pages.
+#
+# Copied into a target repo by the skill (when the user opts in) as
+# .github/workflows/deploy-canvas.yml. Enable once: repo Settings -> Pages ->
+# Source: "GitHub Actions". After the first run the canvas is served at
+# https://<owner>.github.io/<repo>/.
+#
+# Only rebuilds when the canvas dir changes, so ordinary code PRs don't trigger
+# a deploy. Adjust CANVAS_DIR if you scaffolded to a non-default --out path.
+name: Deploy architecture canvas
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "docs/architecture/react-canvas/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deploy; don't cancel an in-progress run.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CANVAS_DIR: docs/architecture/react-canvas
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ env.CANVAS_DIR }}/package-lock.json
+
+      - name: Install
+        working-directory: ${{ env.CANVAS_DIR }}
+        run: npm ci
+
+      - name: Build
+        working-directory: ${{ env.CANVAS_DIR }}
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.CANVAS_DIR }}/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

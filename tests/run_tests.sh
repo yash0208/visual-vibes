@@ -46,6 +46,24 @@ fi
 section "Model validation on fixture repos (smoke)"
 "$PY" "$SCRIPTS/repo_inventory.py" "$FIX/microservices" >/dev/null; mark $?
 
+section "React canvas scaffold (smoke)"
+CANVAS_OUT="$(mktemp -d)"
+"$PY" "$SCRIPTS/scaffold_react_canvas.py" --model "$FIX/models/valid-model.json" \
+  --out "$CANVAS_OUT/docs/architecture/react-canvas" --with-pages "$CANVAS_OUT" \
+  --force --json >/dev/null; mark $?
+echo "-- scaffolded model.json + app files present"
+[ -f "$CANVAS_OUT/docs/architecture/react-canvas/public/model.json" ] && \
+  [ -f "$CANVAS_OUT/docs/architecture/react-canvas/src/App.tsx" ] && \
+  [ -f "$CANVAS_OUT/.github/workflows/deploy-canvas.yml" ]; mark $?
+echo "-- no build artifacts leaked into scaffold"
+if [ ! -d "$CANVAS_OUT/docs/architecture/react-canvas/node_modules" ] && \
+   [ ! -d "$CANVAS_OUT/docs/architecture/react-canvas/dist" ]; then
+  echo "  ==> OK"; pass=$((pass+1))
+else
+  echo "  ==> FAILED (node_modules/dist should not be copied)"; fail=$((fail+1))
+fi
+rm -rf "$CANVAS_OUT"
+
 section "Doctor"
 "$PY" "$SCRIPTS/doctor.py" >/dev/null; mark $?
 

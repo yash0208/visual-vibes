@@ -52,6 +52,7 @@ flowchart LR
 | **One model, many views** | C4 (context/container/component), UML, class, ERD, DFD, sequence, state, deployment, network, Kubernetes, CI/CD, observability, threat model, migration. |
 | **Docs too** | arc42-inspired HLD & LLD, ADRs, evidence ledger, architecture review, drift report. |
 | **Two renderers** | Mermaid by default (diffable, GitHub-native); draw.io when you need polished/editable output and official cloud icons. One source of truth per diagram. |
+| **Interactive canvas** | `--renderer react` emits a standalone Vite + React + [React Flow](https://reactflow.dev) app: typed styled nodes, animated async edges, dagre auto-layout, filters, scenario flow highlighting, click-for-evidence panel. Deploys to GitHub Pages. |
 | **Honest** | Reports grounding %, lists unknowns, never claims a visual inspection it didn't do, never leaks secrets. |
 | **Portable** | Works as a personal skill, project skill, or Claude Code plugin. No hosted service required. |
 
@@ -60,7 +61,7 @@ flowchart LR
 ## Modes
 
 ```text
-/visual-vibes <mode> <scope> [--type <diagram>] [--renderer auto|mermaid|drawio] [--state as-is|to-be]
+/visual-vibes <mode> <scope> [--type <diagram>] [--renderer auto|mermaid|drawio|react] [--state as-is|to-be]
 ```
 
 | Mode | Does |
@@ -128,6 +129,35 @@ Copy `.mcp.json.example` → `.mcp.json` to wire it into a project. For confiden
 
 The repo ships a `.claude-plugin/plugin.json`, so you can add it as a local plugin marketplace and install `visual-vibes` that way instead of copying files.
 
+### Interactive React canvas + GitHub Pages
+
+Want an explorable diagram instead of a static image? `--renderer react` emits a
+standalone [React Flow](https://reactflow.dev) app that renders the **same
+canonical model** as an interactive canvas:
+
+- typed styled nodes (databases as cylinders, queues, caches, actors, externals…) with confidence badges
+- animated edges for async flows; dashed for inferred/proposed
+- **dagre auto-layout** (horizontal/vertical), minimap, zoom/pan controls
+- **filters** by kind, confidence, and trust zone, plus an as-is / to-be toggle
+- **scenario flow highlighting** — click a flow to spotlight its path
+- **click any node or edge** to open an evidence panel with the backing `file:line`
+
+```bash
+# the skill scaffolds it for you; or run the script directly:
+python3 skills/visual-vibes/scripts/scaffold_react_canvas.py \
+  --model docs/architecture/evidence/architecture-model.json \
+  --out docs/architecture/react-canvas --with-pages .
+
+cd docs/architecture/react-canvas
+npm install && npm run dev      # http://localhost:5178
+npm run build                   # -> dist/ (static, deployable)
+```
+
+Pass `--with-pages` (as above) to drop in `.github/workflows/deploy-canvas.yml`;
+enable **Settings → Pages → Source: GitHub Actions** once and every push
+redeploys the canvas to `https://<you>.github.io/<repo>/`. On re-runs use
+`--keep-app` so only the model data changes — small, reviewable diffs in a PR.
+
 ---
 
 ## Examples
@@ -144,6 +174,9 @@ The repo ships a `.claude-plugin/plugin.json`, so you can add it as a local plug
 
 # What changed architecturally since main?
 /visual-vibes drift . --base main
+
+# An interactive, deployable canvas of the whole system
+/visual-vibes diagram . --renderer react
 ```
 
 ### Sample output — a container view
@@ -224,6 +257,7 @@ visual-vibes/
 
 - draw.io features (official icons, precise layout) require the draw.io MCP or plugin; without them, Visual Vibes falls back to Mermaid with generic semantic shapes.
 - Mermaid → SVG/PNG/PDF rendering requires `mmdc`.
+- The interactive React canvas requires Node.js + `npm install` in the scaffolded dir; the GitHub Pages deploy requires enabling Pages (Source: GitHub Actions) once.
 - Structurizr multi-view generation requires the Structurizr CLI/MCP.
 - Discovery quality depends on the repo — sparse or unconventional projects yield more `inferred`/`unknown` markers (by design).
 - Visual Vibes reads code and config to build evidence; it does **not** modify your application source unless you explicitly ask.

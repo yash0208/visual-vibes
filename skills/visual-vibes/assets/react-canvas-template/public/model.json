@@ -1,0 +1,65 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "repo": "shop-platform (sample)",
+    "branch": "main",
+    "commit": "abc1234",
+    "generatedAt": "2026-07-30T00:00:00Z",
+    "state": "both",
+    "scope": "."
+  },
+  "evidence": [
+    { "id": "E-0001", "path": "svc-orders/main.py", "lines": "1-40", "type": "code", "claim": "Orders service exposes POST /orders", "commit": "abc1234" },
+    { "id": "E-0002", "path": "svc-users/main.py", "lines": "1-30", "type": "code", "claim": "Users service exposes GET /users/{id}", "commit": "abc1234" },
+    { "id": "E-0003", "path": "docker-compose.yml", "type": "iac", "claim": "Postgres + Redis + services declared", "commit": "abc1234" },
+    { "id": "E-0004", "path": "svc-orders/events.py", "lines": "12-48", "type": "code", "claim": "Orders publishes order.created to the event bus", "commit": "abc1234" },
+    { "id": "E-0005", "path": "gateway/nginx.conf", "type": "config", "claim": "Gateway terminates TLS and routes /api/*", "commit": "abc1234" }
+  ],
+  "elements": [
+    { "id": "customer", "name": "Customer", "kind": "actor", "c4Level": "context", "trustZone": "public", "confidence": "verified", "description": "End user placing orders via the web app.", "evidenceIds": ["E-0005"] },
+    { "id": "gw", "name": "API Gateway", "kind": "container", "c4Level": "container", "technology": "nginx", "trustZone": "dmz", "confidence": "verified", "description": "Terminates TLS, routes and rate-limits public traffic.", "responsibilities": ["TLS termination", "Routing", "Rate limiting"], "evidenceIds": ["E-0005"] },
+    { "id": "orders", "name": "Orders Service", "kind": "service", "c4Level": "container", "technology": "Python/FastAPI", "trustZone": "internal", "dataClassification": "confidential", "confidence": "verified", "description": "Owns order lifecycle and persistence.", "responsibilities": ["Create/read orders", "Publish order events"], "evidenceIds": ["E-0001", "E-0004"] },
+    { "id": "users", "name": "Users Service", "kind": "service", "c4Level": "container", "technology": "Python/FastAPI", "trustZone": "internal", "dataClassification": "pii", "confidence": "verified", "description": "Manages user profiles and auth lookups.", "evidenceIds": ["E-0002"] },
+    { "id": "db", "name": "Orders DB", "kind": "database", "c4Level": "container", "technology": "PostgreSQL", "trustZone": "internal", "dataClassification": "confidential", "confidence": "verified", "description": "Primary store for orders.", "evidenceIds": ["E-0003"] },
+    { "id": "cache", "name": "Session Cache", "kind": "cache", "c4Level": "container", "technology": "Redis", "trustZone": "internal", "confidence": "verified", "description": "Caches sessions and hot lookups.", "evidenceIds": ["E-0003"] },
+    { "id": "bus", "name": "Event Bus", "kind": "queue", "c4Level": "container", "technology": "Kafka", "trustZone": "internal", "confidence": "corroborated", "description": "Carries domain events between services.", "evidenceIds": ["E-0004"] },
+    { "id": "payments", "name": "Stripe", "kind": "external", "c4Level": "context", "technology": "Payments SaaS", "trustZone": "public", "confidence": "verified", "description": "Third-party payment processor." },
+    { "id": "notifier", "name": "Notifications Service", "kind": "service", "c4Level": "container", "technology": "Node.js", "trustZone": "internal", "lifecycle": "proposed", "confidence": "proposed", "description": "Proposed service to consume order events and send email/SMS.", "responsibilities": ["Consume order.created", "Send notifications"] }
+  ],
+  "relationships": [
+    { "id": "R-0001", "sourceId": "customer", "destId": "gw", "description": "places order", "protocol": "HTTPS", "encryption": "TLS 1.3", "confidence": "verified", "evidenceIds": ["E-0005"] },
+    { "id": "R-0002", "sourceId": "gw", "destId": "orders", "description": "routes order requests", "protocol": "HTTP/REST", "authn": "mTLS", "confidence": "verified", "evidenceIds": ["E-0005"] },
+    { "id": "R-0003", "sourceId": "gw", "destId": "users", "description": "routes user requests", "protocol": "HTTP/REST", "confidence": "verified", "evidenceIds": ["E-0005"] },
+    { "id": "R-0004", "sourceId": "orders", "destId": "db", "description": "persists orders", "protocol": "SQL", "port": 5432, "confidence": "verified", "evidenceIds": ["E-0001", "E-0003"] },
+    { "id": "R-0005", "sourceId": "orders", "destId": "users", "description": "looks up user", "protocol": "HTTP/REST", "confidence": "inferred" },
+    { "id": "R-0006", "sourceId": "orders", "destId": "payments", "description": "charges card", "protocol": "HTTPS", "encryption": "TLS 1.3", "confidence": "verified" },
+    { "id": "R-0007", "sourceId": "orders", "destId": "bus", "description": "publishes order.created", "protocol": "Kafka", "async": true, "payload": "OrderCreated", "confidence": "corroborated", "evidenceIds": ["E-0004"] },
+    { "id": "R-0008", "sourceId": "users", "destId": "cache", "description": "caches sessions", "protocol": "Redis", "confidence": "verified", "evidenceIds": ["E-0003"] },
+    { "id": "R-0009", "sourceId": "bus", "destId": "notifier", "description": "delivers order events", "protocol": "Kafka", "async": true, "confidence": "proposed" }
+  ],
+  "scenarios": [
+    {
+      "id": "SC-checkout",
+      "name": "Checkout flow",
+      "actors": ["customer"],
+      "interactions": [
+        { "relationshipId": "R-0001" },
+        { "relationshipId": "R-0002" },
+        { "relationshipId": "R-0004" },
+        { "relationshipId": "R-0006" },
+        { "relationshipId": "R-0007" }
+      ]
+    },
+    {
+      "id": "SC-notify",
+      "name": "Order notification (to-be)",
+      "interactions": [
+        { "relationshipId": "R-0007" },
+        { "relationshipId": "R-0009" }
+      ]
+    }
+  ],
+  "unknowns": [
+    { "question": "Is there authentication between gateway and users service?", "whyItMatters": "affects trust-boundary diagram" }
+  ]
+}

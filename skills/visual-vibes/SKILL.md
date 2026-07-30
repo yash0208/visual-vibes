@@ -7,7 +7,7 @@ description: Analyze any repository (or a proposed system) and create, update, a
   structured; and producing animated diagram READMEs. Triggers on requests like
   "diagram this repo", "how is X wired up", "update the architecture diagram",
   "map the data flow", or "explain the system design".
-argument-hint: "[full|diagram|update|explain|hld|lld|review|drift|proposal] [scope] [--type <diagram>] [--renderer auto|mermaid|drawio] [--state as-is|to-be]"
+argument-hint: "[full|diagram|update|explain|hld|lld|review|drift|proposal] [scope] [--type <diagram>] [--renderer auto|mermaid|drawio|react] [--state as-is|to-be]"
 ---
 
 # Visual Vibes
@@ -40,7 +40,7 @@ Parse `$ARGUMENTS`. First token = mode (default `full` when a repo is given,
 | `drift` | Diff a base git revision vs current; report architecture changes. |
 | `proposal` | No code yet — treat requirements as evidence, mark elements `proposed`. |
 
-Flags: `--type <diagram-type>`, `--renderer auto|mermaid|drawio`, `--state as-is|to-be|both`, `--depth executive|architecture|engineering`, `--base <rev>` (drift), `--out <dir>`.
+Flags: `--type <diagram-type>`, `--renderer auto|mermaid|drawio|react`, `--state as-is|to-be|both`, `--depth executive|architecture|engineering`, `--base <rev>` (drift), `--out <dir>`.
 
 Defaults: mode `full`, scope = repo root, state `as-is`, renderer `auto`, output = editable source + rendered SVG. **Never modify application source code** unless explicitly asked. When something is ambiguous, pick a safe default and record it as an assumption — don't block.
 
@@ -65,6 +65,45 @@ For `update` mode: reload the existing model in the target `docs/architecture/`,
 ## Visual language & icons
 
 Apply one coherent style — see `references/visual-language.md` (palette, semantic shapes, layout, accessibility) and `references/icon-policy.md` (official provider icons only for real managed services, name beside icon, never distort, neutral shapes for internal components). Meaning is never conveyed by color alone; diagrams must read in grayscale.
+
+## Interactive React canvas (`--renderer react`)
+
+When the user wants an **interactive/explorable/website** diagram — or passes
+`--renderer react` — emit a standalone Vite + React + TypeScript app that renders
+the canonical model as a [React Flow](https://reactflow.dev) canvas. See
+`references/react-canvas.md` for the full contract. This is *additive*: Mermaid
+stays the default for diffable in-repo diagrams; the canvas is a richer view of
+the same model, not a replacement.
+
+Emit it by running:
+
+```
+python3 scripts/scaffold_react_canvas.py --model <docs/architecture/evidence/architecture-model.json> \
+  [--out docs/architecture/react-canvas] [--keep-app] [--force]
+```
+
+This copies the bundled `assets/react-canvas-template/` into the repo and writes
+the model to `public/model.json`. On re-runs, pass `--keep-app` so only
+`model.json` is refreshed (keeps any local app tweaks and avoids reinstalling
+deps). The canvas gives: typed styled nodes, animated async edges, dagre
+auto-layout (LR/TB), minimap + controls, filters (kind/confidence/trust-zone +
+as-is/to-be), scenario flow highlighting, and a click-through evidence panel.
+The model is the single source of truth — the app never mutates it.
+
+To run: `cd docs/architecture/react-canvas && npm install && npm run dev`
+(build with `npm run build` → static `dist/`, deployable to GitHub Pages).
+
+## Working inside a pull request
+
+When the skill runs and the repo already has a `docs/architecture/` (or the user
+is on a feature branch / mentions a PR), **ask whether to create a new diagram
+set or update the existing one in a PR**, then follow
+`references/pr-integration.md`: work on a branch, regenerate only what changed
+(model + affected diagrams; `--keep-app` for the canvas), keep diffs small and
+reviewable, and open/update the PR with a short summary of the architecture
+delta. Never modify application source. Offer to add the GitHub Pages workflow
+(`.github/workflows/deploy-canvas.yml`) so the canvas deploys on push — the user
+enables Pages → "GitHub Actions" once.
 
 ## Security & privacy
 
