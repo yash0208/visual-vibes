@@ -52,8 +52,9 @@ flowchart LR
 | **One model, many views** | C4 (context/container/component), UML, class, ERD, DFD, sequence, state, deployment, network, Kubernetes, CI/CD, observability, threat model, migration. |
 | **Docs too** | arc42-inspired HLD & LLD, ADRs, evidence ledger, architecture review, drift report. |
 | **Two renderers** | Mermaid by default (diffable, GitHub-native); draw.io when you need polished/editable output and official cloud icons. One source of truth per diagram. |
-| **Interactive canvas** | `--renderer react` emits a standalone Vite + React + [React Flow](https://reactflow.dev) app: typed styled nodes, animated async edges, dagre auto-layout, filters, scenario flow highlighting, click-for-evidence panel. Deploys to GitHub Pages. |
+| **Interactive canvas** | `--renderer react` emits a standalone Vite + React + [React Flow](https://reactflow.dev) app: typed styled nodes with critical-path accent bars, flow-order-aware dagre layout, layer swim-lane bands, design rationale on every node, scenario flow highlighting, click-for-evidence panel. Deploys to GitHub Pages. |
 | **Honest** | Reports grounding %, lists unknowns, never claims a visual inspection it didn't do, never leaks secrets. |
+| **System-grade diagrams** | Before drawing, Claude completes a 5-step mental model: system story → HLD decomposition (role + layer + flowOrder + criticalPath + designRationale) → critical-path spine → LLD explosion → scale coherence check. Result: diagrams with flow traceability, visible design rationale, and HLD/LLD zoom coherence. |
 | **Portable** | Works as a personal skill, project skill, or Claude Code plugin. No hosted service required. |
 
 ---
