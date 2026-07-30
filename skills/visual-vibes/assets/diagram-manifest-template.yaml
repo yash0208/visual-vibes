@@ -1,0 +1,30 @@
+# Diagram manifest — one per diagram. Read by check_consistency.py.
+id: "DGM-0001"
+title: "{{Clear diagram title}}"
+type: "{{context|container|component|sequence|erd|dfd|deployment|network|k8s|cicd|state|class|threat-model|migration}}"
+purpose: "{{The single question this diagram answers}}"
+audience: "{{who reads it}}"
+scope: "{{repo path / service / use case}}"
+state: "{{as-is|to-be}}"
+renderer: "{{mermaid|drawio|structurizr}}"
+
+# The authoritative editable source (single source of truth).
+source: "diagrams/sources/mermaid/{{name}}.mmd"
+# Rendered artifact(s) derived from source.
+rendered:
+  - "diagrams/rendered/svg/{{name}}.svg"
+# Optional derivative in another format (NOT a second source of truth).
+derivatives: []
+
+# Model ids this diagram visualizes (validated against architecture-model.json).
+elements: []
+relationships: []
+# Set true only if the diagram is intentionally illustrative and not model-backed.
+illustrative: false
+
+# Icon provenance when official icons are used.
+icons: []   # e.g. [{ node: "s3", library: "aws2025", shape: "mxgraph.aws4.s3" }]
+
+commit: "{{commit}}"
+relatedDocs:
+  - "hld.md#deployment--infrastructure"

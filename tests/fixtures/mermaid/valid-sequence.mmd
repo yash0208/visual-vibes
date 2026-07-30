@@ -1,0 +1,12 @@
+%% valid sequence fixture
+sequenceDiagram
+  actor U as User
+  participant G as API Gateway
+  participant O as Orders Service
+  participant D as Orders DB
+  U->>G: POST /orders
+  G->>O: forward request
+  O->>D: INSERT order
+  D-->>O: ok
+  O-->>G: 201 Created
+  G-->>U: 201 Created

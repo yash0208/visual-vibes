@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "skillVersion": "1.0.0",
+    "repo": "microservices-demo",
+    "branch": "main",
+    "commit": "abc1234",
+    "generatedAt": "2026-07-30T00:00:00Z",
+    "mode": "full",
+    "state": "as-is",
+    "scope": "."
+  },
+  "evidence": [
+    { "id": "E-0001", "path": "svc-orders/main.py", "lines": "1-40", "type": "code", "claim": "Orders service exposes POST /orders", "commit": "abc1234" },
+    { "id": "E-0002", "path": "svc-users/main.py", "lines": "1-30", "type": "code", "claim": "Users service exposes GET /users/{id}", "commit": "abc1234" },
+    { "id": "E-0003", "path": "docker-compose.yml", "type": "iac", "claim": "Postgres + services declared", "commit": "abc1234" }
+  ],
+  "elements": [
+    { "id": "sys", "name": "Shop Platform", "kind": "system", "c4Level": "context", "confidence": "verified", "evidenceIds": ["E-0001", "E-0002"] },
+    { "id": "gw", "name": "API Gateway", "kind": "container", "c4Level": "container", "technology": "nginx", "parentBoundary": "sys", "confidence": "verified", "evidenceIds": ["E-0003"] },
+    { "id": "orders", "name": "Orders Service", "kind": "container", "c4Level": "container", "technology": "Python/FastAPI", "parentBoundary": "sys", "confidence": "verified", "evidenceIds": ["E-0001"] },
+    { "id": "users", "name": "Users Service", "kind": "container", "c4Level": "container", "technology": "Python/FastAPI", "parentBoundary": "sys", "confidence": "verified", "evidenceIds": ["E-0002"] },
+    { "id": "db", "name": "Orders DB", "kind": "database", "c4Level": "container", "technology": "PostgreSQL", "parentBoundary": "sys", "confidence": "verified", "evidenceIds": ["E-0003"] }
+  ],
+  "relationships": [
+    { "id": "R-0001", "sourceId": "gw", "destId": "orders", "description": "routes order requests", "protocol": "HTTP/REST", "confidence": "verified", "evidenceIds": ["E-0003"] },
+    { "id": "R-0002", "sourceId": "gw", "destId": "users", "description": "routes user requests", "protocol": "HTTP/REST", "confidence": "verified", "evidenceIds": ["E-0003"] },
+    { "id": "R-0003", "sourceId": "orders", "destId": "db", "description": "persists orders", "protocol": "SQL", "confidence": "verified", "evidenceIds": ["E-0001", "E-0003"] },
+    { "id": "R-0004", "sourceId": "orders", "destId": "users", "description": "looks up user (inferred)", "protocol": "HTTP/REST", "confidence": "inferred" }
+  ],
+  "deployment": {
+    "environments": [
+      { "name": "dev", "mappings": [ { "elementId": "orders", "node": "compose", "replicas": 1 } ] }
+    ]
+  },
+  "unknowns": [
+    { "question": "Is there authentication between gateway and services?", "whyItMatters": "affects trust-boundary diagram", "impactedArtifacts": ["threat-model"], "recommendedOwner": "platform team" }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/yash0208/visual-vibes/architecture-model.schema.json",
+  "title": "Visual Vibes Canonical Architecture Model",
+  "type": "object",
+  "required": ["metadata", "elements"],
+  "additionalProperties": true,
+  "definitions": {
+    "confidence": {
+      "type": "string",
+      "enum": ["verified", "corroborated", "inferred", "proposed", "unknown"]
+    },
+    "evidenceRef": { "type": "array", "items": { "type": "string" } }
+  },
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["schemaVersion", "repo", "state"],
+      "properties": {
+        "schemaVersion": { "type": "string" },
+        "skillVersion": { "type": "string" },
+        "repo": { "type": "string" },
+        "branch": { "type": "string" },
+        "commit": { "type": "string" },
+        "generatedAt": { "type": "string" },
+        "mode": { "type": "string" },
+        "state": { "type": "string", "enum": ["as-is", "to-be", "both"] },
+        "scope": { "type": "string" }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "type", "claim"],
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "lines": { "type": "string" },
+          "symbol": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["code", "config", "iac", "api", "schema", "test", "doc", "requirement"]
+          },
+          "claim": { "type": "string" },
+          "commit": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "kind": { "type": "string" },
+          "c4Level": { "type": "string", "enum": ["context", "container", "component", "code"] },
+          "technology": { "type": "string" },
+          "responsibilities": { "type": "array", "items": { "type": "string" } },
+          "owner": { "type": "string" },
+          "parentBoundary": { "type": "string" },
+          "deployment": { "type": "string" },
+          "trustZone": { "type": "string" },
+          "dataClassification": { "type": "string" },
+          "lifecycle": { "type": "string", "enum": ["current", "proposed", "deprecated", "planned"] },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "evidenceIds": { "$ref": "#/definitions/evidenceRef" },
+          "confidence": { "$ref": "#/definitions/confidence" }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "sourceId", "destId"],
+        "properties": {
+          "id": { "type": "string" },
+          "sourceId": { "type": "string" },
+          "destId": { "type": "string" },
+          "description": { "type": "string" },
+          "direction": { "type": "string" },
+          "protocol": { "type": "string" },
+          "port": { "type": ["integer", "string"] },
+          "async": { "type": "boolean" },
+          "payload": { "type": "string" },
+          "authn": { "type": "string" },
+          "authz": { "type": "string" },
+          "encryption": { "type": "string" },
+          "timeout": { "type": "string" },
+          "retry": { "type": "string" },
+          "idempotency": { "type": "string" },
+          "evidenceIds": { "$ref": "#/definitions/evidenceRef" },
+          "confidence": { "$ref": "#/definitions/confidence" }
+        }
+      }
+    },
+    "dataEntities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "owningComponent": { "type": "string" },
+          "storage": { "type": "string" },
+          "classification": { "type": "string" },
+          "retention": { "type": "string" },
+          "producers": { "type": "array", "items": { "type": "string" } },
+          "consumers": { "type": "array", "items": { "type": "string" } },
+          "evidenceIds": { "$ref": "#/definitions/evidenceRef" },
+          "confidence": { "$ref": "#/definitions/confidence" }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "actors": { "type": "array", "items": { "type": "string" } },
+          "interactions": { "type": "array", "items": { "type": "object" } },
+          "happyPath": { "type": "string" },
+          "alternativePath": { "type": "string" },
+          "failurePath": { "type": "string" },
+          "evidenceIds": { "$ref": "#/definitions/evidenceRef" },
+          "confidence": { "$ref": "#/definitions/confidence" }
+        }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "properties": {
+        "environments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "regions": { "type": "array", "items": { "type": "string" } },
+              "accounts": { "type": "array", "items": { "type": "string" } },
+              "networks": { "type": "array", "items": { "type": "string" } },
+              "clusters": { "type": "array", "items": { "type": "string" } },
+              "namespaces": { "type": "array", "items": { "type": "string" } },
+              "mappings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "elementId": { "type": "string" },
+                    "node": { "type": "string" },
+                    "replicas": { "type": ["integer", "string"] },
+                    "scaling": { "type": "string" }
+                  }
+                }
+              },
+              "evidenceIds": { "$ref": "#/definitions/evidenceRef" },
+              "confidence": { "$ref": "#/definitions/confidence" }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "decision"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "type": "string", "enum": ["proposed", "accepted", "deprecated", "superseded"] },
+          "context": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "decision": { "type": "string" },
+          "rationale": { "type": "string" },
+          "consequences": { "type": "string" },
+          "evidenceIds": { "$ref": "#/definitions/evidenceRef" }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "likelihood": { "type": "string" },
+          "impact": { "type": "string" },
+          "mitigation": { "type": "string" },
+          "owner": { "type": "string" },
+          "evidenceIds": { "$ref": "#/definitions/evidenceRef" }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question"],
+        "properties": {
+          "question": { "type": "string" },
+          "whyItMatters": { "type": "string" },
+          "impactedArtifacts": { "type": "array", "items": { "type": "string" } },
+          "recommendedOwner": { "type": "string" }
+        }
+      }
+    }
+  }
+}

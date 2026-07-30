@@ -1,0 +1,16 @@
+{
+  "theme": "neutral",
+  "themeVariables": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    "primaryColor": "#F8FAFC",
+    "primaryBorderColor": "#1E3A5F",
+    "primaryTextColor": "#111827",
+    "lineColor": "#94A3B8",
+    "tertiaryColor": "#F3F4F6"
+  },
+  "flowchart": { "curve": "basis", "htmlLabels": true, "padding": 12 },
+  "sequence": { "useMaxWidth": true, "showSequenceNumbers": false },
+  "er": { "useMaxWidth": true },
+  "securityLevel": "strict",
+  "logLevel": "error"
+}

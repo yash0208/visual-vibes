@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "repo": "broken-demo",
+    "state": "as-is"
+  },
+  "elements": [
+    { "id": "a", "name": "A", "kind": "container", "confidence": "verified" },
+    { "id": "a", "name": "Duplicate A", "kind": "container", "confidence": "bogus-confidence" },
+    { "id": "b", "name": "B", "kind": "container", "parentBoundary": "does-not-exist" }
+  ],
+  "relationships": [
+    { "id": "R-1", "sourceId": "a", "destId": "ghost", "description": "points to missing element" }
+  ]
+}

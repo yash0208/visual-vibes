@@ -1,0 +1,20 @@
+id: "DGM-0001"
+title: "Container view"
+type: "container"
+purpose: "Show services and datastore"
+audience: "engineers"
+scope: "."
+state: "as-is"
+renderer: "mermaid"
+source: "diagrams/sources/mermaid/containers.mmd"
+rendered:
+  - "diagrams/rendered/svg/containers.svg"
+elements:
+  - "gw"
+  - "orders"
+  - "db"
+relationships:
+  - "R-0001"
+  - "R-0003"
+illustrative: false
+commit: "abc1234"

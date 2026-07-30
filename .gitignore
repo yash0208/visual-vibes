@@ -1,0 +1,22 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Rendered outputs are regenerable; ignore local scratch renders
+/tmp-render/
+*.local.svg
+
+# Backups created by install.sh
+*.backup.*

@@ -1,0 +1,9 @@
+{
+  "// note": "Copy to .mcp.json (or merge) to enable the optional draw.io integration for polished/editable diagrams and official cloud/K8s icons. Mermaid works with no MCP. Different draw.io integrations expose different tools; visual-vibes capability-detects them.",
+  "mcpServers": {
+    "drawio": {
+      "command": "npx",
+      "args": ["-y", "@drawio/mcp"]
+    }
+  }
+}

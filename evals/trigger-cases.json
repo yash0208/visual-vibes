@@ -1,0 +1,25 @@
+{
+  "description": "Activation cases: which prompts SHOULD and SHOULD NOT trigger visual-vibes.",
+  "should_trigger": [
+    "diagram this repo",
+    "create an architecture diagram for the payments service",
+    "update the architecture diagram after my refactor",
+    "how is auth wired up between the gateway and the user service?",
+    "map the data flow through the ingestion pipeline",
+    "generate an HLD and LLD for this codebase",
+    "show me a C4 container diagram",
+    "produce an ERD for the catalog service",
+    "review the architecture vs the code",
+    "what changed architecturally since main? (drift)",
+    "make me an animated diagram readme",
+    "design a to-be architecture from these requirements"
+  ],
+  "should_not_trigger": [
+    "fix the failing unit test in orders_test.py",
+    "rename the variable userId to accountId across the file",
+    "bump the express dependency to the latest version",
+    "what does this regex do?",
+    "write a bash script to tail the logs",
+    "format this JSON file"
+  ]
+}

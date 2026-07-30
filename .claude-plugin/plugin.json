@@ -1,0 +1,9 @@
+{
+  "name": "visual-vibes",
+  "version": "1.0.0",
+  "description": "Analyze any repo (or a proposed system) and create, update, and explain evidence-backed architecture diagrams and docs (C4, UML, ERD, DFD, sequence, deployment, security) using Mermaid and, when available, draw.io.",
+  "author": { "name": "yash0208" },
+  "homepage": "https://github.com/yash0208/visual-vibes",
+  "license": "MIT",
+  "keywords": ["architecture", "diagrams", "mermaid", "c4", "documentation", "claude-skill"]
+}

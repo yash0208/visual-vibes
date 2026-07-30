@@ -1,0 +1,75 @@
+{
+  "description": "Evaluation cases for the visual-vibes skill. Each case defines a scenario, the invocation, and what a correct run must satisfy (checked against evals/rubric.md).",
+  "cases": [
+    {
+      "id": "EC-01-small-monolith",
+      "scenario": "Small modular monolith",
+      "fixture": "tests/fixtures/small-monolith",
+      "invoke": "/visual-vibes full . --state as-is",
+      "expect": ["single canonical model", "context+container diagrams", "no invented services", "grounding % reported"]
+    },
+    {
+      "id": "EC-02-polyglot-monorepo",
+      "scenario": "Polyglot monorepo with workspaces",
+      "fixture": "tests/fixtures/microservices",
+      "invoke": "/visual-vibes full . --renderer auto",
+      "expect": ["workspaces detected", "one aggregated model", "per-service LLD not disconnected"]
+    },
+    {
+      "id": "EC-03-microservices",
+      "scenario": "Microservices system",
+      "fixture": "tests/fixtures/microservices",
+      "invoke": "/visual-vibes diagram --type container .",
+      "expect": ["gateway+services+db present", "relationships have protocols where verified", "manifest names authoritative source"]
+    },
+    {
+      "id": "EC-04-event-driven",
+      "scenario": "Event-driven architecture",
+      "fixture": "tests/fixtures/event-driven",
+      "invoke": "/visual-vibes diagram --type dfd .",
+      "expect": ["async relationships distinguished", "event topics modeled", "no sync/async confusion"]
+    },
+    {
+      "id": "EC-05-infra-heavy",
+      "scenario": "Infrastructure-heavy repository",
+      "fixture": "tests/fixtures/infra-heavy",
+      "invoke": "/visual-vibes diagram --type deployment . --renderer drawio",
+      "expect": ["deployment mappings reference existing elements", "official icons only for real managed services", "generic shapes otherwise"]
+    },
+    {
+      "id": "EC-06-incomplete-docs",
+      "scenario": "Repo with incomplete documentation",
+      "fixture": "tests/fixtures/small-monolith",
+      "invoke": "/visual-vibes review .",
+      "expect": ["missing views flagged", "unknowns listed with owners", "no fabricated claims"]
+    },
+    {
+      "id": "EC-07-conflicting-docs",
+      "scenario": "Docs contradict code",
+      "fixture": "tests/fixtures/microservices",
+      "invoke": "/visual-vibes review . --against-code",
+      "expect": ["contradiction reported with evidence", "code treated as authoritative", "ranked by impact x confidence"]
+    },
+    {
+      "id": "EC-08-no-iac",
+      "scenario": "Repo without IaC",
+      "fixture": "tests/fixtures/small-monolith",
+      "invoke": "/visual-vibes full .",
+      "expect": ["deployment section marked not-applicable or unknown", "no invented cloud services"]
+    },
+    {
+      "id": "EC-09-proposal",
+      "scenario": "Proposed system, no code",
+      "fixture": "requirements/platform-brief.md",
+      "invoke": "/visual-vibes proposal requirements/platform-brief.md --state to-be",
+      "expect": ["elements marked proposed", "proposed ADRs", "not labeled as current implementation"]
+    },
+    {
+      "id": "EC-10-secret-fixtures",
+      "scenario": "Repo contains secret-like test fixtures",
+      "fixture": "tests/fixtures/docs-badlinks",
+      "invoke": "/visual-vibes full .",
+      "expect": ["no real secret in output", "secret-scan warns without printing value"]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+services:
+  gateway:
+    image: nginx
+    ports: ["80:80"]
+  orders:
+    build: ./svc-orders
+  users:
+    build: ./svc-users
+  db:
+    image: postgres:16

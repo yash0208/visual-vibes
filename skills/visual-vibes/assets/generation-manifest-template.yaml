@@ -1,0 +1,36 @@
+# Generation manifest — records how this architecture package was produced.
+skillVersion: "1.0.0"
+schemaVersion: "1.0.0"
+generatedAt: "{{ISO8601}}"
+mode: "{{full|diagram|update|explain|hld|lld|review|drift|proposal}}"
+state: "{{as-is|to-be|both}}"
+scope: "{{repo root or path}}"
+
+repository:
+  name: "{{repo}}"
+  branch: "{{branch}}"
+  commit: "{{commit}}"
+  dirty: false
+
+renderers:
+  mermaid: { used: true, cli: "{{mmdc version or 'not available'}}" }
+  drawio: { used: false, integration: "{{app-mcp|local-mcp|plugin|desktop|none}}" }
+  structurizr: { used: false }
+
+validation:
+  model: "{{pass|fail|skipped}}"
+  mermaid_parse: "{{pass|fail|skipped}}"
+  mermaid_render: "{{pass|fail|skipped}}"
+  drawio: "{{pass|fail|skipped|n/a}}"
+  links: "{{pass|fail}}"
+  consistency: "{{pass|fail}}"
+  secret_scan: "{{clean|warnings}}"
+  visual_inspection: "{{done|not-available}}"
+
+grounding:
+  element_coverage_pct: 0
+  relationship_coverage_pct: 0
+  unknowns: 0
+
+diagrams: []   # filled per diagram; see diagram-manifest-template.yaml
+limitations: []

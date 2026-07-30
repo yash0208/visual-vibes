@@ -1,0 +1,26 @@
+<mxfile host="visual-vibes" version="1.0">
+  <diagram name="containers" id="diag1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="8" guides="1" tooltips="1"
+        connect="1" arrows="1" fold="1" page="1" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="gw" value="API Gateway" style="rounded=1;fillColor=#F8FAFC;strokeColor=#1E3A5F;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="orders" value="Orders Service" style="rounded=1;fillColor=#F8FAFC;strokeColor=#1E3A5F;" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="Orders DB" style="shape=cylinder3;fillColor=#E6FFFA;strokeColor=#0F766E;" vertex="1" parent="1">
+          <mxGeometry x="280" y="180" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="gw" target="orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" parent="1" source="orders" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

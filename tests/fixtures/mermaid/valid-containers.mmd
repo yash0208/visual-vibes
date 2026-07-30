@@ -1,0 +1,17 @@
+%% Container view — as-is — commit abc1234
+flowchart LR
+  user([User]):::external
+  gw[API Gateway<br/>nginx]:::internal
+  orders[Orders Service<br/>FastAPI]:::internal
+  users[Users Service<br/>FastAPI]:::internal
+  db[(Orders DB<br/>PostgreSQL)]:::data
+
+  user -->|HTTPS| gw
+  gw -->|REST| orders
+  gw -->|REST| users
+  orders -->|SQL| db
+  orders -.->|lookup user - Inferred| users
+
+  classDef internal fill:#F8FAFC,stroke:#1E3A5F,color:#111827;
+  classDef external fill:#F3F4F6,stroke:#94A3B8,color:#111827;
+  classDef data fill:#E6FFFA,stroke:#0F766E,color:#111827;
