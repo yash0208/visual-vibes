@@ -50,7 +50,45 @@ Create a TodoWrite item per phase, then work through them.
 
 1. **Discover.** Follow `references/codebase-discovery.md`. Establish repo identity (root, branch, `git rev-parse HEAD`, dirty?). Prefer `git ls-files`. Use `scripts/repo_inventory.py <root>` for a fast bounded inventory. Skip generated/vendored/binary paths.
 2. **Read intent.** READMEs, existing `docs/`, ADRs, API specs, IaC. Treat as evidence but verify against code.
-3. **Build the canonical model.** Fill in the schema at `assets/architecture-model.schema.json` (see `references/canonical-model.md`). Every element/relationship gets stable IDs, evidence IDs, and a confidence value (`verified` / `corroborated` / `inferred` / `proposed` / `unknown`). Validate: `python3 scripts/validate_model.py <model.json>`.
+3. **Build the canonical model.** Before writing any element, complete the mandatory
+   **5-step mental model framework**:
+
+   **Step 1 — System story (one paragraph)**
+   Write the primary user journey in plain English. Name the actor, the trigger,
+   the critical path (the ordered sequence of operations that must succeed for
+   the system to deliver its core value), and the terminal state. This paragraph
+   is the contract — every element you draw must play a role in this story.
+
+   **Step 2 — HLD decomposition (5–8 capabilities)**
+   Name 5–8 high-level capabilities by *what they do*, not *what they are*
+   (e.g. "Order Capture" not "API Gateway"). For each, assign:
+   - `role`: `entry | gateway | processor | datastore | notifier | scheduler | external`
+   - `layer`: `presentation | logic | data | infra | external`
+   - `flowOrder`: integer (1 = first in the primary journey)
+   - `criticalPath: true/false`
+   - `designRationale`: one sentence — *why does this capability exist as a separate unit?*
+
+   **Step 3 — Critical path annotation**
+   Mark which capabilities are on the critical path (`criticalPath: true`).
+   These become the primary left→right spine of the diagram. Supporting capabilities
+   hang off the spine. Aim for 3–6 critical-path nodes maximum — if more, the
+   "critical path" isn't really critical.
+
+   **Step 4 — LLD explosion (only when mode is `full` or `lld`)**
+   Explode each HLD capability into its implementation elements. Every LLD element
+   carries `hldGroup: <parent-capability-id>` so it maps back to its HLD parent.
+   The LLD must tell the same story as the HLD at finer resolution. If an LLD
+   element can't be explained by the system story from Step 1, it shouldn't exist
+   in the model.
+
+   **Step 5 — Scale coherence check**
+   Ask: does the HLD read as a 5-sentence story? Does the LLD tell the same story
+   with more detail? If yes, emit the model. If no, revise Step 2 until it does.
+
+   Then fill in the schema at `assets/architecture-model.schema.json`. Every element/
+   relationship gets stable IDs, evidence IDs, and a confidence value (`verified` /
+   `corroborated` / `inferred` / `proposed` / `unknown`). Validate:
+   `python3 scripts/validate_model.py <model.json>`.
 4. **Select diagrams.** Pick views by the *question they answer* (see `references/diagram-catalog.md`). Prefer several focused diagrams over one giant one. Each diagram needs: ID, title, purpose, audience, scope, state, legend, commit stamp, source file, rendered output.
 5. **Choose renderer.** `references/renderer-selection.md`. Mermaid = default, diffable, GitHub-native. draw.io = polished/editable/official icons/precise layout (capability-detect the MCP or plugin; do **not** invent tool names). One authoritative source per diagram.
 6. **Render + validate.** `node scripts/validate_mermaid.mjs <file.mmd>` then `bash scripts/render_mermaid.sh <src-dir> <out-dir>`. For draw.io XML, `python3 scripts/validate_drawio.py <file>`. Never claim visual inspection you didn't do — if you can't view the render, say "render passed, visual inspection not available."
