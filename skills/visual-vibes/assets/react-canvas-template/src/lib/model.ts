@@ -10,6 +10,22 @@ export type Confidence =
 
 export type C4Level = "context" | "container" | "component" | "code";
 
+export type ElementRole =
+  | "entry"
+  | "gateway"
+  | "processor"
+  | "datastore"
+  | "notifier"
+  | "scheduler"
+  | "external";
+
+export type ArchLayer =
+  | "presentation"
+  | "logic"
+  | "data"
+  | "infra"
+  | "external";
+
 export interface Evidence {
   id: string;
   path: string;
@@ -37,6 +53,13 @@ export interface ModelElement {
   tags?: string[];
   evidenceIds?: string[];
   confidence?: Confidence;
+  // Semantic fields for system-grade diagrams
+  role?: ElementRole;
+  layer?: ArchLayer;
+  flowOrder?: number;       // 1 = first touched in primary user journey
+  criticalPath?: boolean;   // on the hot path (drives visual emphasis)
+  designRationale?: string; // one sentence: why does this unit exist separately?
+  hldGroup?: string;        // parent HLD capability id (LLD elements only)
 }
 
 export interface ModelRelationship {
