@@ -23,8 +23,8 @@ const chip = (active: boolean, color: string): React.CSSProperties => ({
   borderRadius: 6,
   cursor: "pointer",
   userSelect: "none",
-  border: `1px solid ${active ? color : palette.navy}`,
-  background: active ? `${color}22` : "transparent",
+  border: `1px solid ${active ? color : palette.border}`,
+  background: active ? `${color}22` : palette.canvas,
   color: active ? palette.text : palette.textMuted,
   transition: "all 100ms ease",
 });
@@ -73,12 +73,12 @@ export default function Filters({
         maxHeight: "calc(100% - 24px)",
         overflowY: "auto",
         background: palette.surface,
-        border: `1px solid ${palette.navy}`,
+        border: `1px solid ${palette.border}`,
         borderRadius: 12,
         padding: 14,
         color: palette.text,
         fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        boxShadow: "0 12px 40px rgba(0,0,0,0.5)",
+        boxShadow: "0 4px 16px rgba(15,23,42,0.10)",
         zIndex: 9,
       }}
     >

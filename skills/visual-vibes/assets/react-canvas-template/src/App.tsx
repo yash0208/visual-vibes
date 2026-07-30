@@ -7,20 +7,26 @@ import ReactFlow, {
   ReactFlowProvider,
   useEdgesState,
   useNodesState,
+  useReactFlow,
   type Edge,
   type Node,
 } from "reactflow";
 import "reactflow/dist/style.css";
 
 import ArchNode from "./nodes/ArchNode";
+import GroupNode from "./nodes/GroupNode";
 import EvidencePanel from "./components/EvidencePanel";
 import Filters, { type FilterState } from "./components/Filters";
+import ViewSwitcher from "./components/ViewSwitcher";
+import Legend from "./components/Legend";
 import { layout } from "./lib/layout";
+import { layoutGrouped } from "./lib/groupLayout";
+import { computeGroups, getView, type ViewId } from "./lib/views";
 import type { ArchitectureModel, ModelElement, ModelRelationship } from "./lib/model";
 import { palette } from "./lib/theme";
 import { modelToGraph, type ArchEdgeData, type ArchNodeData } from "./lib/transform";
 
-const nodeTypes = { arch: ArchNode };
+const nodeTypes = { arch: ArchNode, group: GroupNode };
 
 type Selected =
   | { type: "element"; data: ModelElement }
@@ -57,21 +63,31 @@ function relIdsForScenario(model: ArchitectureModel, scenarioId: string | null):
   return ids;
 }
 
+const isGroup = (n: Node): boolean => n.type === "group";
+
 function Canvas({ model }: { model: ArchitectureModel }) {
+  const [viewId, setViewId] = useState<ViewId>("container");
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
-  const [direction, setDirection] = useState<"LR" | "TB">("LR");
+  const [direction, setDirection] = useState<"LR" | "TB">(getView("container").defaultDirection);
   const [selected, setSelected] = useState<Selected>(null);
 
   const base = useMemo(() => modelToGraph(model), [model]);
-  const [nodes, setNodes, onNodesChange] = useNodesState<ArchNodeData>([]);
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<ArchEdgeData>([]);
+  const { fitView } = useReactFlow();
+
+  const view = useMemo(() => getView(viewId), [viewId]);
+  const elementById = useMemo(
+    () => new Map((model.elements ?? []).map((e) => [e.id, e])),
+    [model]
+  );
 
   const scenarioRels = useMemo(
     () => relIdsForScenario(model, filters.scenarioId),
     [model, filters.scenarioId]
   );
 
-  // Element passes the active filters?
+  // Element passes the active manual filters?
   const passesFilter = useCallback(
     (el: ModelElement): boolean => {
       if (filters.kinds.size && !filters.kinds.has(el.kind)) return false;
@@ -85,12 +101,21 @@ function Canvas({ model }: { model: ArchitectureModel }) {
     [filters]
   );
 
-  useEffect(() => {
-    const visibleIds = new Set(
-      (model.elements ?? []).filter(passesFilter).map((e) => e.id)
-    );
+  // Switching view resets layout direction to the view's default (manual LR/TB
+  // toggles afterward still win).
+  const onViewChange = useCallback((id: ViewId) => {
+    setViewId(id);
+    setDirection(getView(id).defaultDirection);
+  }, []);
 
-    const fNodes: Node<ArchNodeData>[] = base.nodes
+  useEffect(() => {
+    // Visible = (view membership) ∩ (manual filters).
+    const visibleElements = (model.elements ?? []).filter(
+      (el) => view.includeElement(el, model) && passesFilter(el)
+    );
+    const visibleIds = new Set(visibleElements.map((e) => e.id));
+
+    const leafNodes: Node<ArchNodeData>[] = base.nodes
       .filter((n) => visibleIds.has(n.id))
       .map((n) => ({ ...n }));
 
@@ -99,21 +124,34 @@ function Canvas({ model }: { model: ArchitectureModel }) {
       .filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target))
       .map((e) => {
         const inScenario = scenarioRels.has(e.id);
-        const dimmed = highlightActive && !inScenario;
+        const emphasis = view.edgeEmphasis
+          ? view.edgeEmphasis(
+              { id: e.id, sourceId: e.source, destId: e.target },
+              model
+            )
+          : "normal";
+        // scenario highlight (if active) takes priority over view emphasis
+        const dimmed = highlightActive ? !inScenario : emphasis === "dim";
+        const strong = highlightActive ? inScenario : emphasis === "emphasize";
         return {
           ...e,
           animated: inScenario ? true : e.animated,
           style: {
             ...e.style,
-            opacity: dimmed ? 0.15 : 1,
-            strokeWidth: inScenario ? 2.6 : (e.style?.strokeWidth as number) ?? 1.6,
+            opacity: dimmed ? 0.18 : 1,
+            strokeWidth: strong ? 2.6 : (e.style?.strokeWidth as number) ?? 1.6,
             stroke: inScenario ? palette.async : e.style?.stroke,
           },
         };
       });
 
-    // Dim nodes not touched by the highlighted scenario.
-    let laidOut = layout(fNodes, fEdges, direction);
+    // Grouped layout when the view defines boundary boxes; flat otherwise.
+    const groups = computeGroups(view, visibleElements, model);
+    let laidOut: Node[] = groups.length
+      ? layoutGrouped(leafNodes, fEdges, groups, direction)
+      : layout(leafNodes, fEdges, direction);
+
+    // Dim leaf nodes (never the boundary boxes) not touched by the scenario.
     if (highlightActive) {
       const touched = new Set<string>();
       fEdges.forEach((e) => {
@@ -122,30 +160,32 @@ function Canvas({ model }: { model: ArchitectureModel }) {
           touched.add(e.target);
         }
       });
-      laidOut = laidOut.map((n) => ({
-        ...n,
-        style: { ...n.style, opacity: touched.has(n.id) ? 1 : 0.25 },
-      }));
+      laidOut = laidOut.map((n) =>
+        isGroup(n)
+          ? n
+          : { ...n, style: { ...n.style, opacity: touched.has(n.id) ? 1 : 0.25 } }
+      );
     }
 
     setNodes(laidOut);
     setEdges(fEdges);
-  }, [base, passesFilter, direction, scenarioRels, model, setNodes, setEdges]);
+    // refit after the view/layout changes
+    requestAnimationFrame(() => fitView({ padding: 0.2, duration: 300 }));
+  }, [base, view, passesFilter, direction, scenarioRels, model, setNodes, setEdges, fitView]);
 
   const onNodeClick = useCallback(
-    (_: unknown, node: Node<ArchNodeData>) => {
-      setSelected({ type: "element", data: node.data.element });
+    (_: unknown, node: Node) => {
+      if (isGroup(node)) return; // boundary boxes aren't inspectable
+      const el = elementById.get(node.id);
+      if (el) setSelected({ type: "element", data: el });
     },
-    []
+    [elementById]
   );
 
-  const onEdgeClick = useCallback(
-    (_: unknown, edge: Edge<ArchEdgeData>) => {
-      if (edge.data?.relationship)
-        setSelected({ type: "relationship", data: edge.data.relationship });
-    },
-    []
-  );
+  const onEdgeClick = useCallback((_: unknown, edge: Edge<ArchEdgeData>) => {
+    if (edge.data?.relationship)
+      setSelected({ type: "relationship", data: edge.data.relationship });
+  }, []);
 
   return (
     <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
@@ -164,16 +204,32 @@ function Canvas({ model }: { model: ArchitectureModel }) {
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1} color={palette.navy} />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1} color={palette.gridDot} />
         <Controls showInteractive={false} />
         <MiniMap
           pannable
           zoomable
-          nodeColor={() => palette.accent}
-          maskColor="rgba(11,18,32,0.7)"
-          style={{ background: palette.surface, border: `1px solid ${palette.navy}` }}
+          nodeColor={(n) => (n.type === "group" ? palette.border : palette.accent)}
+          maskColor="rgba(148,163,184,0.25)"
+          style={{ background: palette.canvas, border: `1px solid ${palette.border}` }}
         />
       </ReactFlow>
+
+      <div
+        style={{
+          position: "absolute",
+          top: 16,
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 5,
+        }}
+      >
+        <ViewSwitcher value={viewId} onChange={onViewChange} />
+      </div>
+
+      <div style={{ position: "absolute", bottom: 16, left: 16, zIndex: 5 }}>
+        <Legend />
+      </div>
 
       <Filters
         model={model}

@@ -50,8 +50,9 @@ export function modelToGraph(model: ArchitectureModel): {
         type: "smoothstep",
         animated: isAsync,
         label: label || undefined,
-        labelStyle: { fill: palette.textMuted, fontSize: 11 },
-        labelBgStyle: { fill: palette.canvas, fillOpacity: 0.85 },
+        labelStyle: { fill: palette.text, fontSize: 11 },
+        labelBgStyle: { fill: palette.canvas, fillOpacity: 0.9 },
+        labelBgPadding: [4, 2] as [number, number],
         style: {
           stroke: color,
           strokeWidth: 1.6,

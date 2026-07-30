@@ -3,6 +3,28 @@
 All notable changes to visual-vibes are documented here.
 Format loosely follows Keep a Changelog; versions follow SemVer.
 
+## [1.2.0] - 2026-07-30
+### Changed
+- **React Flow canvas reworked to look like a real architecture diagram.**
+  - **Switchable C4 views**: Context, Container (default), Data flow, and Trust
+    zones — a top-center segmented control; each view sets its own default layout
+    direction and combines the diagram types the skill produces into one canvas.
+  - **Nested boundary groups**: elements now render inside drawn boundary boxes
+    (solid navy system / `parentBoundary` boxes, dashed amber trust-zone boxes)
+    via a new two-pass dagre group layout (`src/lib/groupLayout.ts`), since dagre
+    has no native compound layout.
+  - **Light theme** matching `references/visual-language.md` (white canvas, dark
+    text) — fixes the previous white-on-white contrast bug.
+  - **Semantic node shapes** distinguished by shape, not color alone
+    (grayscale-safe): stick-figure actor, cylinder datastore, chevron queue,
+    double-top cache, neutral external, navy system, rounded service.
+  - **Legend** (collapsible, bottom-left) keying shapes, confidence, edge styles,
+    and boundary types.
+- New canvas files: `src/lib/groupLayout.ts`, `src/lib/views.ts`,
+  `src/nodes/GroupNode.tsx`, `src/components/ViewSwitcher.tsx`,
+  `src/components/Legend.tsx`. Sample `public/model.json` gained `parentBoundary`
+  on the internal services so the Container view shows real nesting.
+
 ## [1.1.0] - 2026-07-30
 ### Added
 - **Interactive React Flow canvas** (`--renderer react`): a standalone

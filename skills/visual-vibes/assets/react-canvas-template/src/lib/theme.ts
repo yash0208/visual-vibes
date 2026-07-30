@@ -1,20 +1,27 @@
 // Visual Vibes palette + per-kind visual mapping. Mirrors
-// references/visual-language.md so the canvas matches Mermaid/draw.io output.
+// references/visual-language.md (light theme) so the canvas matches
+// Mermaid/draw.io output.
 
 export const palette = {
   navy: "#1E3A5F",
   accent: "#2563EB",
-  canvas: "#0B1220",
-  surface: "#0F1B2E",
-  external: "#334155",
+  canvas: "#FFFFFF",
+  surface: "#F8FAFC",
+  external: "#F3F4F6",
   border: "#94A3B8",
-  text: "#E2E8F0",
-  textMuted: "#94A3B8",
-  data: "#14B8A6",
-  async: "#8B5CF6",
-  warning: "#F59E0B",
-  risk: "#EF4444",
+  text: "#111827",
+  textMuted: "#475569",
+  data: "#0F766E",
+  async: "#6D28D9",
+  warning: "#B45309",
+  risk: "#B91C1C",
   proposed: "#2563EB",
+  // Fills for semantic node backgrounds on the white canvas.
+  dataFill: "#E6FFFA",
+  asyncFill: "#F5F3FF",
+  proposedFill: "#EFF6FF",
+  riskFill: "#FEF2F2",
+  gridDot: "#E2E8F0",
 };
 
 export type NodeKind =
