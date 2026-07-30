@@ -19,6 +19,7 @@ import EvidencePanel from "./components/EvidencePanel";
 import Filters, { type FilterState } from "./components/Filters";
 import ViewSwitcher from "./components/ViewSwitcher";
 import Legend from "./components/Legend";
+import SwimLaneBands from "./components/SwimLaneBands";
 import { layout } from "./lib/layout";
 import { layoutGrouped } from "./lib/groupLayout";
 import { computeGroups, getView, type ViewId } from "./lib/views";
@@ -70,6 +71,14 @@ function Canvas({ model }: { model: ArchitectureModel }) {
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
   const [direction, setDirection] = useState<"LR" | "TB">(getView("container").defaultDirection);
   const [selected, setSelected] = useState<Selected>(null);
+
+  const [canvasSize, setCanvasSize] = useState({ width: window.innerWidth, height: window.innerHeight });
+
+  useEffect(() => {
+    const handler = () => setCanvasSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", handler);
+    return () => window.removeEventListener("resize", handler);
+  }, []);
 
   const base = useMemo(() => modelToGraph(model), [model]);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -167,6 +176,21 @@ function Canvas({ model }: { model: ArchitectureModel }) {
       );
     }
 
+    // Dim non-critical-path nodes when any critical-path nodes exist,
+    // so the primary journey spine reads first.
+    if (!highlightActive) {
+      const hasCritical = laidOut.some(
+        (n) => !isGroup(n) && (n.data as { criticalPath?: boolean })?.criticalPath
+      );
+      if (hasCritical) {
+        laidOut = laidOut.map((n) =>
+          isGroup(n) || (n.data as { criticalPath?: boolean })?.criticalPath
+            ? n
+            : { ...n, style: { ...n.style, opacity: 0.7 } }
+        );
+      }
+    }
+
     setNodes(laidOut);
     setEdges(fEdges);
     // refit after the view/layout changes
@@ -189,6 +213,12 @@ function Canvas({ model }: { model: ArchitectureModel }) {
 
   return (
     <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
+      <SwimLaneBands
+        nodes={nodes}
+        direction={direction}
+        canvasWidth={canvasSize.width}
+        canvasHeight={canvasSize.height}
+      />
       <ReactFlow
         nodes={nodes}
         edges={edges}
