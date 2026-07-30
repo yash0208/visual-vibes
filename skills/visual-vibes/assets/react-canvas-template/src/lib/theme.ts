@@ -2,6 +2,8 @@
 // references/visual-language.md (light theme) so the canvas matches
 // Mermaid/draw.io output.
 
+import type { ArchLayer } from "./model";
+
 export const palette = {
   navy: "#1E3A5F",
   accent: "#2563EB",
@@ -22,6 +24,7 @@ export const palette = {
   proposedFill: "#EFF6FF",
   riskFill: "#FEF2F2",
   gridDot: "#E2E8F0",
+  swimLaneBorder: "rgba(148,163,184,0.18)",
 };
 
 export type NodeKind =
@@ -90,3 +93,32 @@ export function confidenceStyle(confidence?: string): {
       return { dashed: false, badge: "✓", color: palette.data };
   }
 }
+
+// Role → accent bar color (left-edge stripe on critical-path nodes)
+export const roleAccent: Record<string, string> = {
+  entry: palette.accent,         // blue — front door
+  gateway: palette.navy,         // navy — routing/auth layer
+  processor: palette.accent,     // blue — core logic
+  datastore: palette.data,       // teal — persistence
+  notifier: palette.async,       // purple — async/events
+  scheduler: palette.warning,    // amber — time-driven
+  external: palette.border,      // grey — outside the system
+};
+
+// Layer → swim-lane background tint (very subtle wash, not a box)
+export const layerBand: Record<string, { bg: string; label: string }> = {
+  presentation: { bg: "rgba(37,99,235,0.04)", label: "Presentation" },
+  logic:        { bg: "rgba(30,58,95,0.04)",  label: "Logic" },
+  data:         { bg: "rgba(15,118,110,0.05)", label: "Data" },
+  infra:        { bg: "rgba(180,83,9,0.04)",   label: "Infra" },
+  external:     { bg: "rgba(148,163,184,0.06)", label: "External" },
+};
+
+// Ordered layers top→bottom for TB layout, left→right for LR layout
+export const LAYER_ORDER: ArchLayer[] = [
+  "presentation",
+  "logic",
+  "data",
+  "infra",
+  "external",
+];
