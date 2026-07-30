@@ -6,6 +6,8 @@ import { confidenceStyle, kindColor, normalizeKind, palette } from "./theme";
 export interface ArchNodeData {
   element: ModelElement;
   kind: ReturnType<typeof normalizeKind>;
+  criticalPath: boolean;
+  role: string;
 }
 
 export interface ArchEdgeData {
@@ -21,6 +23,7 @@ export function modelToGraph(model: ArchitectureModel): {
   const elements = model.elements ?? [];
   const rels = model.relationships ?? [];
   const elementIds = new Set(elements.map((e) => e.id));
+  const elementById = new Map(elements.map((e) => [e.id, e]));
 
   const nodes: Node<ArchNodeData>[] = elements.map((el) => {
     const kind = normalizeKind(el.kind);
@@ -28,9 +31,12 @@ export function modelToGraph(model: ArchitectureModel): {
       id: el.id,
       type: "arch",
       position: { x: 0, y: 0 },
-      data: { element: el, kind },
-      // parentBoundary could drive React Flow subflows; kept flat here for
-      // reliable dagre layout, boundary shown via node styling/legend instead.
+      data: {
+        element: el,
+        kind,
+        criticalPath: el.criticalPath ?? false,
+        role: el.role ?? "processor",
+      },
     };
   });
 
@@ -40,6 +46,9 @@ export function modelToGraph(model: ArchitectureModel): {
       const conf = confidenceStyle(r.confidence);
       const isAsync = !!r.async;
       const color = isAsync ? palette.async : conf.dashed ? conf.color : palette.border;
+      const srcCrit = elementById.get(r.sourceId)?.criticalPath ?? false;
+      const dstCrit = elementById.get(r.destId)?.criticalPath ?? false;
+      const isCritEdge = srcCrit && dstCrit;
       const label = [r.description, r.protocol && `(${r.protocol})`]
         .filter(Boolean)
         .join(" ");
@@ -55,7 +64,7 @@ export function modelToGraph(model: ArchitectureModel): {
         labelBgPadding: [4, 2] as [number, number],
         style: {
           stroke: color,
-          strokeWidth: 1.6,
+          strokeWidth: isCritEdge ? 2.6 : 1.6,
           strokeDasharray: conf.dashed ? "5 4" : undefined,
         },
         markerEnd: { type: MarkerType.ArrowClosed, color },
