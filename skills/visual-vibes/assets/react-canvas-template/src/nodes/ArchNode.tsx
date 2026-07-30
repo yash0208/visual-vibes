@@ -1,6 +1,6 @@
 import { Handle, Position, type NodeProps } from "reactflow";
 import type { ArchNodeData } from "../lib/transform";
-import { confidenceStyle, kindColor, palette, type NodeKind } from "../lib/theme";
+import { confidenceStyle, kindColor, palette, roleAccent, type NodeKind } from "../lib/theme";
 
 interface Shape {
   borderRadius: number;
@@ -13,8 +13,6 @@ interface Shape {
   actor?: boolean;
 }
 
-// Semantic look per kind — distinguished by SHAPE + label, never color alone,
-// so the diagram stays readable in grayscale.
 function shapeFor(kind: NodeKind): Shape {
   const c = kindColor(kind);
   switch (kind) {
@@ -41,18 +39,20 @@ function shapeFor(kind: NodeKind): Shape {
 }
 
 export default function ArchNode({ data, selected }: NodeProps<ArchNodeData>) {
-  const { element, kind } = data;
+  const { element, kind, criticalPath, role } = data;
   const shape = shapeFor(kind);
   const conf = confidenceStyle(element.confidence);
   const borderColor = shape.border;
+  const accentColor = roleAccent[role] ?? palette.accent;
 
   return (
     <div
       style={{
         position: "relative",
-        minWidth: 150,
+        minWidth: criticalPath ? 165 : 150,
         maxWidth: 220,
         padding: "10px 12px",
+        paddingLeft: criticalPath ? 16 : 12,
         paddingTop: shape.cylinder ? 16 : shape.doubleTop ? 13 : 10,
         borderRadius: shape.borderRadius,
         background: shape.bg,
@@ -60,13 +60,31 @@ export default function ArchNode({ data, selected }: NodeProps<ArchNodeData>) {
         borderTop: shape.doubleTop ? `4px double ${borderColor}` : undefined,
         boxShadow: selected
           ? `0 0 0 2px ${borderColor}, 0 8px 20px rgba(15,23,42,0.15)`
+          : criticalPath
+          ? `0 2px 8px rgba(15,23,42,0.12), 0 0 0 1px ${accentColor}22`
           : "0 1px 4px rgba(15,23,42,0.08)",
         color: palette.text,
         fontFamily:
           "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
         transition: "box-shadow 120ms ease",
+        overflow: "hidden",
       }}
     >
+      {/* Critical-path left accent bar */}
+      {criticalPath && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: 3,
+            borderRadius: `${shape.borderRadius}px 0 0 ${shape.borderRadius}px`,
+            background: accentColor,
+          }}
+        />
+      )}
+
       {/* cylinder cap for datastores */}
       {shape.cylinder && (
         <div
@@ -124,6 +142,23 @@ export default function ArchNode({ data, selected }: NodeProps<ArchNodeData>) {
       {element.technology && (
         <div style={{ fontSize: 11, color: palette.textMuted, marginTop: 3 }}>
           {element.technology}
+        </div>
+      )}
+
+      {/* Design rationale — surfaces WHY this unit exists */}
+      {element.designRationale && (
+        <div
+          style={{
+            fontSize: 10,
+            color: palette.textMuted,
+            marginTop: 4,
+            fontStyle: "italic",
+            lineHeight: 1.35,
+            borderTop: `1px solid ${palette.gridDot}`,
+            paddingTop: 4,
+          }}
+        >
+          {element.designRationale}
         </div>
       )}
 
