@@ -110,11 +110,25 @@ highlighting.
 Required: `elements[].{id,name,kind}`, `relationships[].{id,sourceId,destId}`.
 Optional but used: element `technology, confidence, trustZone, parentBoundary,
 dataClassification, lifecycle, responsibilities, owner, description, evidenceIds,
-c4Level`; relationship `description, protocol, port, async, payload, authn,
-authz, encryption, confidence, evidenceIds`; top-level `evidence[]`,
-`scenarios[]`, `metadata.repo`. `c4Level` drives which view an element appears
+c4Level, role, layer, flowOrder, criticalPath, designRationale, hldGroup`;
+relationship `description, protocol, port, async, payload, authn, authz,
+encryption, confidence, evidenceIds`; top-level `evidence[]`, `scenarios[]`,
+`metadata.repo`. `c4Level` drives which view an element appears
 in; `parentBoundary`/`trustZone` drive the boundary boxes. Unknown fields are
 ignored, so the canvas tolerates model growth.
+
+### Semantic fields for system-grade diagrams
+
+| Field | Type | Effect on canvas |
+|-------|------|-----------------|
+| `role` | `entry\|gateway\|processor\|datastore\|notifier\|scheduler\|external` | Drives the accent bar color on critical-path nodes |
+| `layer` | `presentation\|logic\|data\|infra\|external` | Drives swim-lane band placement and Y-nudge in TB layout |
+| `flowOrder` | `number` | Aligns same-order nodes to the same dagre rank (left→right journey) |
+| `criticalPath` | `boolean` | Adds left accent bar, stronger glow; non-critical nodes dim to 0.7 opacity |
+| `designRationale` | `string` | Displays as italic sub-line on the node; visible in evidence panel |
+| `hldGroup` | `string` | Links an LLD element back to its HLD parent capability id |
+
+These fields are optional. Diagrams without them render exactly as before.
 
 ## Running locally
 
